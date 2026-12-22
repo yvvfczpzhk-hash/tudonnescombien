@@ -9,7 +9,8 @@ const entier = v => Math.round(v).toLocaleString('fr-FR').replace(/\s/g, '\u00a0
 const NON = 'tdc-non', refuse = () => { try { return !!localStorage.getItem(NON); } catch { return false; } };
 const compter = (q, plus) => {
   if (!/(^|\.)tudonnescombien\.fr$/.test(location.hostname) || navigator.webdriver || refuse()) return;
-  try { navigator.sendBeacon('/compteur.php', JSON.stringify({ q, p: location.pathname, e: matchMedia('(max-width:900px)').matches ? 'mobile' : 'ordi', ...plus })); } catch {}
+  /* en GET et sans cookie : un POST ferait poser un cookie anti-robot par l'hébergeur */
+  try { fetch('/compteur.php?' + new URLSearchParams({ q, p: location.pathname, e: matchMedia('(max-width:900px)').matches ? 'mobile' : 'ordi', ...plus }), { keepalive: true, credentials: 'omit', cache: 'no-store', priority: 'low' }).catch(() => {}); } catch {}
 };
 const arrivee = () => {
   let s = new URLSearchParams(location.search).get('utm_source') || '', a = 1;
