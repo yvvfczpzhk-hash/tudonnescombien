@@ -2,6 +2,7 @@
 ErrorDocument 404 /404.html
 Options -Indexes
 AddDefaultCharset utf-8
+AddType application/manifest+json .webmanifest
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteRule ^\.well-known/ - [L]

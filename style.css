@@ -63,8 +63,8 @@ button,input{font:inherit;color:inherit}
 .passes{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-height:86px;padding-block:18px;font-weight:700}
 .passes button{font-size:16px;font-weight:700;min-height:46px;padding:0 14px}.passes button[aria-pressed=true]{background:var(--n);color:#fff}
 /* ---- accueil, sous le jeu ---- */
-.unes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:6px solid var(--n)}
-.une{background:var(--creme);padding:38px 40px 42px;text-decoration:none}.une+.une{border-left:6px solid var(--n)}
+.unes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--n);border-block:6px solid var(--n)}
+.une{background:var(--creme);padding:38px 40px 42px;text-decoration:none}.une:last-child:nth-child(3n+1){grid-column:1/-1}.une:last-child:nth-child(3n+2){grid-column:span 2}
 .une:nth-child(3n+2){background:var(--jaune)}.une:nth-child(3n){background:#ff8d72}
 .une b{display:block;font:900 clamp(48px,5.4vw,70px)/1 Rubik,system-ui,sans-serif;letter-spacing:-.03em;white-space:nowrap}
 .une small{display:block;letter-spacing:0;white-space:normal;font-weight:500;font-size:16px;line-height:1.35;margin-top:4px}
@@ -112,7 +112,7 @@ aside ul{list-style:none;padding:0!important}aside li{font-weight:500}aside .bou
 footer{background:var(--n);color:#fff;padding-block:42px 48px}footer .l{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
 footer p{max-width:34em;font-size:16px}footer nav{display:flex;flex-wrap:wrap;gap:4px 24px;font-weight:700;font-size:16px}footer nav a{padding:8px 0}
 @media(min-width:701px){.jb{display:none}}
-@media(max-width:1000px){.prix.long{font-size:46px}.corps{grid-template-columns:minmax(0,1fr)}aside .colle{position:static}.unes{grid-template-columns:minmax(0,1fr)}.une+.une{border-left:0;border-top:6px solid var(--n)}.rayon{grid-template-columns:repeat(2,minmax(0,1fr))}.saisie{grid-template-columns:50px minmax(0,1fr) 50px 210px;gap:0 12px}.prix{font-size:58px}.ok{font-size:22px}}
+@media(max-width:1000px){.prix.long{font-size:46px}.corps{grid-template-columns:minmax(0,1fr)}aside .colle{position:static}.unes{grid-template-columns:minmax(0,1fr)}.unes .une{grid-column:auto}.rayon{grid-template-columns:repeat(2,minmax(0,1fr))}.saisie{grid-template-columns:50px minmax(0,1fr) 50px 210px;gap:0 12px}.prix{font-size:58px}.ok{font-size:22px}}
 @media(min-width:901px) and (max-height:880px){.heros svg.large{bottom:max(-13.4vw,-188px);transform:translateX(64px) rotate(-3deg)}}
 @media(max-width:900px){.scene{display:flex;flex-direction:column}.scene .l{height:auto;width:100%}.mots{max-width:none;padding-top:22px}
 .heros{position:relative;flex:1;min-height:0}.heros svg{right:auto;left:50%;transform:translateX(-50%);height:calc(100% - 4px);max-width:86vw;bottom:-10px}

@@ -136,6 +136,15 @@ if ($('prime')) {
   };
   $('prime').addEventListener('input', f); f();
 }
+if ($('timbre')) {
+  const f = () => {
+    const v = nombre($('ti-v').value) / 6.55957, n = Math.floor(nombre($('ti-n').value)), o = $('ti-res'), t = new Date() < new Date('2027-01-01T00:00:00+01:00') ? 1.52 : 1.67;
+    if (!(v > 0 && n > 0)) { o.innerHTML = 'Écris le prix du timbre et le nombre de timbres.'; return; }
+    const k = Math.ceil(t / v - 1e-9), l = Math.floor(n / k);
+    o.innerHTML = `<b>${eur(v * n)}</b>de timbres. Pour une lettre verte à ${eur(t)}, colle ${k > 1 ? `${k} de ces timbres` : 'un seul de ces timbres'}. ${l > 1 ? `Tu peux envoyer ${l} lettres.` : l ? 'Tu peux envoyer une lettre.' : `Il te manque ${eur(t - v * n)} pour une lettre.`}`;
+  };
+  $('timbre').addEventListener('input', f); f();
+}
 if ($('eau')) {
   const f = () => {
     const l = nombre($('eau-n').value) * nombre($('eau-l').value) * 365, p = nombre($('eau-p').value), o = $('eau-res');
