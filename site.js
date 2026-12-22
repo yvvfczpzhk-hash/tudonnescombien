@@ -5,6 +5,26 @@ const nombre = s => parseFloat(String(s).replace(/\s/g, '').replace(',', '.'));
 const colle = t => t.replace(/ (?=[?!:%€])|(?<=\d) (?=g\b)/g, '\u00a0');
 const entier = v => Math.round(v).toLocaleString('fr-FR').replace(/\s/g, '\u00a0');
 
+/* ---------- compteur de visites : ni cookie, ni identifiant, envoyé une fois la page affichée ---------- */
+const NON = 'tdc-non', refuse = () => { try { return !!localStorage.getItem(NON); } catch { return false; } };
+const compter = (q, plus) => {
+  if (!/(^|\.)tudonnescombien\.fr$/.test(location.hostname) || navigator.webdriver || refuse()) return;
+  try { navigator.sendBeacon('/compteur.php', JSON.stringify({ q, p: location.pathname, e: matchMedia('(max-width:900px)').matches ? 'mobile' : 'ordi', ...plus })); } catch {}
+};
+const arrivee = () => {
+  let s = new URLSearchParams(location.search).get('utm_source') || '', a = 1;
+  try { const h = document.referrer && new URL(document.referrer).hostname.replace(/^www\./, ''); if (h === location.hostname) { a = 0; s = ''; } else s ||= h; } catch {}
+  if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') a = 0;
+  compter('vue', { s: a ? s || 'direct' : '', a });
+};
+const calme = () => (window.requestIdleCallback || setTimeout)(arrivee);
+const lancer = () => document.readyState === 'complete' ? calme() : addEventListener('load', calme, { once: true });
+document.prerendering ? document.addEventListener('prerenderingchange', lancer, { once: true }) : lancer();
+if ($('compteur-non')) {
+  const b = $('compteur-non'), dire = () => b.textContent = refuse() ? 'Compter à nouveau mes visites' : 'Ne pas compter mes visites';
+  b.addEventListener('click', () => { try { refuse() ? localStorage.removeItem(NON) : localStorage.setItem(NON, '1'); } catch {} dire(); }); dire(); b.hidden = false;
+}
+
 /* ---------- aperçu : une page à la fois, selon l'ancre ---------- */
 const pages = [...document.querySelectorAll('[data-page]')];
 if (pages.length) {
@@ -84,7 +104,7 @@ if ($('donnees')) {
     if (partie(jour).includes(v)) { $('msg').textContent = `Tu as déjà dit ${eur(v)}. Déplace le curseur.`; return; }
     if (!(v > 0)) { $('msg').textContent = 'Rien n’est gratuit ici ! Déplace le curseur.'; return; }
     (E.parties[jour] ??= []).push(v); if (jour === auj) (E.leJour ??= {})[jour] = 1; garder(); dessiner();
-    if (finie(jour)) $('fin').focus({ preventScroll: true });
+    if (finie(jour)) { $('fin').focus({ preventScroll: true }); if (jour === auj) compter(gagne(jour) ? 'gagne' : 'perdu'); }
   }
   $('curseur').addEventListener('input', bouger);
   $('curseur').addEventListener('keydown', e => { if (e.key === 'Enter') proposer(); });
@@ -92,6 +112,7 @@ if ($('donnees')) {
   $('ok').addEventListener('click', proposer);
   $('passes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; jour = +b.dataset.j; dessiner(true); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
   $('partager').addEventListener('click', async () => {
+    compter('partage');
     const q = question(jour), g = partie(jour), n = g.map(x => ['🟦', '🟨', '🟧', '🟥', '🟩'][juge(x, q.prix)]).join('');
     const t = `Tu donnes combien ? ${date(jour, { day: 'numeric', month: 'long' })}, ${gagne(jour) ? g.length : 'X'}/5\n${n}${D.base ? '\n' + D.base : ''}`, b = $('partager');
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches) return await navigator.share({ text: t }); } catch (e) { if (e.name === 'AbortError') return; }
