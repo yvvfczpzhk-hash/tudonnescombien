@@ -69,8 +69,8 @@ label{display:grid;gap:4px;font-size:14px}input,select{font:700 16px Rubik,syste
 <p id="texteEssai">Glisse ton doigt pour éviter les rochers et attraper les bouées. Si tu ne touches à rien, le radeau se pilote seul. Ici, les spectateurs sont faux.</p>
 <div id="formLive" hidden><label>Compte TikTok en live<input id="compte" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nom du compte"></label><label id="champCle">Clé de lecture du chat<input id="cle" type="password" autocomplete="off"></label><p id="manque" hidden>Il manque le compte ou la clé.</p></div>
 <p id="texteIci" hidden>Le vrai live marche avec la version installée du jeu. Cette page d’essai ne peut pas lire TikTok.</p>
-<button id="go">Lancer la fuite</button></div>
+<p id="panne" hidden>Le jeu n’a pas pu se charger. <a href="" style="color:var(--j)">Recharger</a></p><button id="go">Lancer la fuite</button></div>
 </div>
-<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-<script type="module" src="./jeu.js"></script>
+<script>setTimeout(function(){if(!window.jeu){document.getElementById("panne").hidden=false}},12000)</script>
+<script type="module" src="./requin.js?v=371fbd1e"></script>
 </body></html>
