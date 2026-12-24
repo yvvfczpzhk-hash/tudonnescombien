@@ -1,0 +1,7 @@
+# Jeu du requin : hors des moteurs de recherche, et toujours la dernière version du code
+<IfModule mod_headers.c>
+Header set X-Robots-Tag "noindex, nofollow"
+<FilesMatch "\.(js|html|webmanifest)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Le requin</title>
+<meta name="description" content="Le jeu du requin : un radeau, des passagers, et un requin qui ne lâche rien.">
+<meta name="apple-mobile-web-app-title" content="Requin">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifeste.webmanifest"><link rel="apple-touch-icon" href="icone.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="Jeu 3D pour live : un requin géant poursuit un radeau rempli de spectateurs, chacun avec son pseudo. Les j'aime et les cadeaux repoussent le requin, d'autres l'excitent. Fuite sans fin, avec record de distance, faux public d'essai et sons.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:Rubik;font-weight:700;src:url(rubik-700.woff2)}
+@font-face{font-family:Rubik;font-weight:900;src:url(rubik-900.woff2)}
+:root{color-scheme:dark;--n:#0b1a30;--j:#ffd23f;--r:#e5342b}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0d6f86;font:700 16px/1.25 Rubik,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#scene{position:fixed;inset:0;margin:auto;max-width:62vh;max-width:62dvh;overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:16px;right:16px;top:max(11.5%,calc(14px + env(safe-area-inset-top)));pointer-events:none}/* TikTok couvre le haut (12 %) et le bas (35 %) de l'image */
+.haut{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#ecart{font:900 46px/1 Rubik;transform-origin:0 70%;white-space:nowrap;letter-spacing:-.02em;text-shadow:0 3px 0 #0b1a3088;font-variant-numeric:tabular-nums}
+#ecart.pres{color:#fff;-webkit-text-stroke:0}
+#etat{font-size:17px;text-align:right;white-space:nowrap;text-shadow:0 1px 3px #0b1a30cc}
+.jauge{height:16px;border-radius:9px;background:#0b1a30b8;margin:5px 0 5px;padding:3px}.jauge i{display:block;height:10px;border-radius:6px;background:var(--j);transform-origin:0 50%}
+.stats{display:flex;justify-content:space-between;font-size:15px;text-shadow:0 1px 3px #0b1a30cc}
+#noms{position:absolute;inset:0;pointer-events:none}
+#noms b{position:absolute;left:0;top:0;background:#fff;color:var(--n);border-radius:8px;padding:1px 8px;font-size:13px;white-space:nowrap;will-change:transform;transition:opacity .15s}
+#noms b.d{background:var(--j)}#noms b.p{border-radius:8px 8px 8px 2px;box-shadow:0 2px 6px #0b1a3066}
+#annonce{position:absolute;left:12px;right:12px;top:25%;text-align:center;pointer-events:none;opacity:0}
+#annonce.on{animation:a 1.5s both}#annonce b{display:block;font:900 32px/1 Rubik;letter-spacing:-.02em;color:var(--j);text-shadow:0 3px 0 #0b1a30aa;overflow-wrap:anywhere}
+#annonce span{display:inline-block;background:var(--n);border-radius:12px;padding:4px 12px;margin-top:4px;font-size:16px}#annonce.g b{font-size:42px}#annonce.m b{color:#fff}#annonce.m span{background:var(--r)}
+@keyframes a{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}20%{transform:none}82%{opacity:1}100%{opacity:0;transform:translateY(-20px)} }
+#astuce{position:absolute;left:0;right:0;top:66.5%;text-align:center;font-size:17px;text-shadow:0 1px 4px #0b1a30;pointer-events:none}
+#attention{position:absolute;top:73%;transform:translateX(-50%);background:var(--r);border-radius:10px;padding:4px 10px;pointer-events:none;opacity:0;transition:opacity .15s}
+#mort{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px 20px 22%;background:#7d0f16d9;opacity:0;pointer-events:none;transition:opacity .35s}
+#mort.on{opacity:1}#mort h2{font:900 44px/1 Rubik;letter-spacing:-.02em}#mort p{font-size:20px;margin-top:12px}#m3 span{display:block;font-size:16px;opacity:.9}#m3 b{display:block;font-size:20px;color:var(--j)}#mort .rec{color:var(--j);font:900 30px/1.1 Rubik}
+#essai{position:absolute;left:0;right:0;bottom:0;background:#0b1a30e8;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;display:grid;gap:8px}
+#essai[hidden]{display:none}
+.l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.l.q{grid-template-columns:repeat(4,minmax(0,1fr))}
+button{font:inherit;font-size:14px;line-height:1.1;color:#fff;background:#27405f;border:0;border-radius:11px;min-height:44px;padding:4px 6px;cursor:pointer}
+button:active{transform:scale(.96)}button[aria-pressed=true]{background:var(--j);color:var(--n)}button.m{background:var(--r)}
+button:focus-visible{outline:3px solid var(--j);outline-offset:2px}
+.t{display:flex;justify-content:space-between;align-items:center;font-size:14px}.t button{background:none;text-decoration:underline;min-height:36px}
+#ouvre{position:absolute;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));background:#0b1a3066;opacity:.65}
+#debut{position:absolute;inset:0;display:grid;align-content:end;gap:10px;padding:24px 22px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(#0b1a3000 30%,#0b1a30e6 72%)}
+#debut[hidden]{display:none}#debut h1{font:900 44px/1.02 Rubik;letter-spacing:-.02em}#debut p{font-size:16px;line-height:1.4}#debut button{background:var(--j);color:var(--n);font:900 20px Rubik;min-height:56px}
+#debut[hidden]~*{}.attend .hud,.attend #noms,.attend #essai,.attend #ouvre,.attend #astuce{visibility:hidden}
+[hidden]{display:none!important}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}#debut .deux button{font:700 16px Rubik;min-height:46px;background:#27405f;color:#fff}#debut .deux button[aria-pressed=true]{background:#fff;color:var(--n)}
+label{display:grid;gap:4px;font-size:14px}input,select{font:700 16px Rubik,system-ui;color:#fff;background:#0b1a30;border:2px solid #4a6789;border-radius:11px;min-height:46px;padding:0 12px;width:100%;user-select:text;-webkit-user-select:text}input:focus,select:focus{outline:none;border-color:var(--j)}
+#formLive{display:grid;gap:10px}#manque{color:var(--j)}button:disabled{opacity:.45}
+#temoin{position:absolute;right:0;bottom:env(safe-area-inset-bottom);width:44px;background:none;display:grid;place-items:center;opacity:.75}#temoin::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff9a3c;box-shadow:0 0 0 3px #0b1a3055}#temoin[data-e=ok]::before{background:#58e08a}#temoin[data-e=refus]::before{background:#ff4a3d}
+#regie{position:absolute;left:0;right:0;bottom:0;background:#0b1a30f2;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;display:grid;gap:10px}#regie p{font-size:14px;line-height:1.35}
+@media(prefers-reduced-motion:reduce){#annonce.on{animation-timing-function:steps(1)} }
+</style></head><body>
+<div id="scene" class="attend"><canvas id="c"></canvas><div id="noms"></div>
+<div class="hud"><div class="haut"><div id="ecart">70 m</div><div id="etat">Le requin est loin</div></div><div class="jauge"><i id="barre"></i></div>
+<div class="stats"><span id="parcouru"></span><span id="abord"></span><span id="record"></span></div></div>
+<div id="attention">Rocher !</div><div id="astuce"></div>
+<div id="annonce"><b></b><span></span></div>
+<div id="mort"><h2>Tous mangés&nbsp;!</h2><p id="m1"></p><p class="rec" id="m2"></p><p id="m3"></p></div>
+<div id="essai"><div class="t"><span>Essai : fais semblant d’être le public</span><button id="cache">Masquer</button></div>
+<div class="l" id="actions"></div><div class="l q" id="public"></div></div>
+<button id="ouvre" hidden>Essai</button>
+<button id="temoin" aria-label="Régie du live" hidden></button>
+<div id="regie" hidden><div class="t"><span id="etatLive">Connexion…</span><button id="fermeRegie">Masquer</button></div><p id="chiffres"></p>
+<label>Cadeau qui aide le requin<select id="sabotage"></select></label>
+<div class="l q"><button id="relance">Relier à nouveau</button><button id="muet">Couper le son</button><button id="zero">Record à zéro</button><button id="quitte" class="m">Quitter</button></div></div>
+<div id="debut"><h1>Le requin arrive</h1>
+<div class="deux"><button id="choixEssai">Essai</button><button id="choixLive">Vrai live</button></div>
+<p id="texteEssai">Glisse ton doigt pour éviter les rochers et attraper les bouées. Si tu ne touches à rien, le radeau se pilote seul. Ici, les spectateurs sont faux.</p>
+<div id="formLive" hidden><label>Compte TikTok en live<input id="compte" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="nom du compte"></label><label id="champCle">Clé de lecture du chat<input id="cle" type="password" autocomplete="off"></label><p id="manque" hidden>Il manque le compte ou la clé.</p></div>
+<p id="texteIci" hidden>Le vrai live marche avec la version installée du jeu. Cette page d’essai ne peut pas lire TikTok.</p>
+<button id="go">Lancer la fuite</button></div>
+</div>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="./jeu.js"></script>
+</body></html>

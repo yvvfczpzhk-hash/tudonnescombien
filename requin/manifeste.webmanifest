@@ -1,0 +1,1 @@
+{ "name": "Le requin", "short_name": "Requin", "display": "standalone", "orientation": "portrait", "start_url": "./", "background_color": "#0b1a30", "theme_color": "#0b1a30", "icons": [{ "src": "icone.png", "sizes": "512x512", "type": "image/png" }] }
