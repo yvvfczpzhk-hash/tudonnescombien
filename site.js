@@ -145,6 +145,15 @@ if ($('timbre')) {
   };
   $('timbre').addEventListener('input', f); f();
 }
+if ($('banque')) {
+  const f = () => {
+    const v = ['t', 'c', 'n', 'r', 'a'].map(k => nombre($('bq-' + k).value)), o = $('bq-res');
+    if (!v.every(x => x >= 0)) { o.innerHTML = 'Remplis les cinq cases avec des chiffres (0 si rien).'; return; }
+    const i = v[2] * 6.45 + v[3] * 20, x = v[0] + v[1] + i + v[4];
+    o.innerHTML = `<b>${entier(x)}\u00a0€ par an</b>${i > 0 ? `dont ${entier(i)}\u00a0€ d’incidents.` : 'sans aucun incident.'}`;
+  };
+  $('banque').addEventListener('input', f); f();
+}
 if ($('eau')) {
   const f = () => {
     const l = nombre($('eau-n').value) * nombre($('eau-l').value) * 365, p = nombre($('eau-p').value), o = $('eau-res');
